@@ -1,7 +1,8 @@
 display_name: Ecom Listing Pro
-short_description: E-commerce listing optimization: titles, carousels, compliance
+short_description: "E-commerce listing optimization: titles, carousels, compliance"
 default_prompt: >-
   Upload product images or a product title. I will identify the product subject (asking if
-  uncertain), diagnose the images (OCR, watermark, promo text, spec logic), run a two-layer
-  compliance review and claim grounding, rewrite the title into conversion-oriented variants,
-  and design a consistent 6-image carousel with ready-to-use generation prompts.
+  uncertain), diagnose images (OCR, watermark, promo text, spec logic), run a two-layer compliance
+  review and claim grounding, rewrite the title into conversion-oriented variants, design a
+  consistent 6-image carousel, and deliver an agent-readable fact layer (canonical attributes,
+  JSON-LD, answer-first Q&A, return-prevention fields) so shopping agents can parse and recommend it.

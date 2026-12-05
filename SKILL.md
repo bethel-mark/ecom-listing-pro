@@ -1,9 +1,9 @@
 ---
 name: ecom-listing-pro
 description: >-
-  AI-driven optimization of e-commerce product images and titles. Use when users upload product photos or screenshots, or provide product titles for optimization: (1) carousel image design and image-generation prompts, (2) conversion-oriented title rewriting, (3) watermark detection and removal, (4) consistent design styles (glassmorphism / isometric 3D / soft 3D / cinematic / cyberpunk / Japanese hand-drawn / retro / botanical), (5) two-layer compliance review of banned wording (US FTC/FDA, EU UCPD and green claims, UK CMA/ASA, JP 景品表示法, Amazon/TikTok/Temu/eBay/Walmart title rules), (6) claim grounding against unverifiable capabilities and specs, (7) market localization with cultural taboos for US/SEA/NEA/EU/ME. Triggers: 优化商品图, 优化标题, 优化首图, 做轮播图, 优化listing, 合规检查, 违禁词, 市场禁忌, optimize listing, product title optimization, carousel images, listing compliance, amazon title rules. Supports domestic (Chinese allowed) and cross-border (no Chinese, no faces, no promotional pricing).
+  AI-driven optimization of e-commerce product images and titles. Use when users upload product photos or screenshots, or provide titles for optimization: (1) carousel image design and image-generation prompts, (2) conversion-oriented title rewriting, (3) watermark detection and removal, (4) consistent design styles (glassmorphism, isometric 3D, cinematic, cyberpunk and more), (5) two-layer compliance review of banned wording (US FTC/FDA, EU UCPD and green claims, UK CMA/ASA, JP 景品表示法, Amazon/TikTok/Temu/eBay/Walmart rules), (6) claim grounding against unverifiable capabilities and specs, (7) market localization with cultural taboos for US/SEA/NEA/EU/ME, (8) agent-readable product facts so shopping agents can parse and recommend the listing (AEO, JSON-LD, answer-first Q&A, return-prevention fields). Triggers: 优化商品图, 优化标题, 优化首图, 做轮播图, 优化listing, 合规检查, 违禁词, 市场禁忌, Agent 可读, AEO, optimize listing, carousel images, agent-readable. Domestic (Chinese allowed) vs cross-border (no Chinese, no faces, no promo pricing).
 metadata:
-  short-description: E-commerce listing optimization — titles, images, compliance
+  short-description: "Listing optimization: titles, carousels, compliance, agent facts"
 ---
 
 # Ecom Listing Pro — 跨境电商图片与标题智能优化系统
@@ -357,6 +357,8 @@ codex exec --ephemeral --image /path/to/product.png <<< "Use imagegen to create.
   - 合规双层审查已过（第 17 节）：无禁用词、无隐喻变相违规
   - 声明已接地（第 18 节）：能力未越级、数字可溯源
   - 市场禁忌已核对（第 19 节）：无脚底/左手/数字4/着装/酒猪/宗教冲突
+  - Agent-Readable 验收通过（第 21.4 节）：10–15 条 Agent 问题全部"直接命中"，五处数值一致
+  - 视觉-字段映射齐全（第 22.1 节）：每张图至少对应 1 个 L1/L4 字段
 - 发现问题后自动微调生成
 - 迭代次数不超过 3 次
 
@@ -438,6 +440,81 @@ codex exec --ephemeral --image /path/to/product.png <<< "Use imagegen to create.
 - ⚠️ `urgency` 角度**只有在存在真实截止/真实库存事实时**才允许使用，否则跳过该角度
 - 交付格式：`变体1｜角度｜语气｜适用平台｜一句话理由`
 - 若用户要 A/B：给出 50/50 流量分配建议与观察指标（CTR / CVR）
+### 21. Agent-Readable 商品层（AEO for Listings）
+
+**这是本 skill 的重心收敛点。** 曝光入口正从货架迁移到购物 Agent（千问 Go / 京东东东 / 豆包帮你选 等）——Agent 读不到的字段，等于在 AI 推荐里不存在。
+
+#### 21.1 六层模型
+
+```
+L0 人读层  title / bullets / description / images
+L1 结构层  canonical attributes + JSON-LD
+L2 问答层  answer-first chunks（一问一答 ≤60 词）
+L3 证据层  claim → 支撑字段（溯源）
+L4 边界层  compatibility / 不合适场景 / 测量基准 / 预期管理
+L5 视觉层  image ↔ field 映射（哪张图证明哪个字段）
+```
+
+**铁律**：L1–L4 只写可核验值，`premium / high-quality / best` 一律留在 L0。
+
+#### 21.2 必填字段（缺一即不合格）
+
+- **身份**：canonical name / brand / model / SKU / 变体轴 / `pack_quantity`（`6 pairs = 12 sticks` 必须写清）
+- **分类**：类目路径 / target_user / use_environment
+- **规格**：每个数值带 **单位 + 测量基准**（`length 16.0 in / 406 mm (tip-to-end)`）
+- **能力**：只列有依据的，且标注支撑字段；不得越级或推导（对接第 18 节）
+- **包装内容**：逐项 + 数量
+- **条款**：availability / lead_time / return_policy / warranty（**有才写**），`last_verified` 日期
+- `gtin` / 评分：**没有就留空，绝不编造**
+
+#### 21.3 退货预防字段（Expectation Matching）
+
+退货本质是预期不匹配。必须填 ≥6 项，其中 `not_suitable_for` **必填**：
+
+`size_reference`（日常物体类比）· `material_feel` · `break_in_period` · `tolerance_note` · `color_variance` · `not_suitable_for` · `compatibility_matrix` · `care_instructions`
+
+> `not_suitable_for` 同时降退货、降差评，并让 Agent 在"这款适合我吗"里给出可信回答。
+
+#### 21.4 验收（不许推理）
+
+写 10–15 条购物 Agent 会问的问题 → 逐条标注 `直接命中 / 需推理 / 不能` → 只要出现后两者就补字段或拆 chunk，**不许用文案补救**。
+另做**五处一致性检查**：title / bullets / JSON-LD / Q&A / 图片文字里同一数值必须完全一致。
+
+> 完整字段表、JSON-LD 骨架、12 个必备意图、平台映射与反模式 → `references/agent-readable-spec.md`
+> 可直接填写的机器模板 → `references/agent-readable-template.json`
+
+### 22. 视觉转化延伸（Arena → Conversion）
+
+视觉不再只追求"好看"，而是**可转化 + 可核验**。每张图必须承担明确职能：
+
+| 职能 | 对应图位 | 判定标准 |
+|------|---------|---------|
+| **吸引**（CTR） | 首图 | 缩略图尺寸下 1 秒内能认出"是什么 + 差异点" |
+| **解释** | 规格图 / 结构图 | 能把 L1 的数值讲清楚，不靠脑补 |
+| **证明** | 材质图 / 实测图 / 尺寸对照图 | 每个卖点有画面证据，对应 L3 溯源字段 |
+| **防退货** | 兼容性图 / "不适合" 提示图 | 直接呈现 L4 边界，不回避 |
+
+#### 22.1 视觉-字段映射（L5，硬要求）
+
+- 每张图必须能对应 **≥1 个 L1 或 L4 字段**；对不上的图就是装饰，删掉或改造
+- 图中出现的每个数值，都要能在 L1 找到同值（否则视为逻辑漏洞）
+- `not_suitable_for` 至少有一张图或一个视觉分区承载
+
+#### 22.2 转化检查
+
+- **5 秒测试**：只给首图，5 秒后能否复述"这是什么 / 给谁用 / 和别家差在哪"
+- **缩略图测试**：缩到手机列表宽度仍可辨识主体与差异
+- **决策前置**：核心决策信息（尺寸/兼容/数量）必须出现在第 2–3 图，不能藏到第 6 图
+- **Agent 一致性**：Agent 口述的卖点与落地页首图/前两图必须一致 —— 不一致会显著抬高跳出与退货
+- **静音测试**（视频）：无声也能看懂主线
+
+> 与第 6 节 6 图叙事、第 6.1 封面锚点、`carousel-design-spec.md` 的风格库配合使用：风格决定"看起来像什么"，本节决定"这张图证明什么"。
+
+### 23. 趋势依据（使用边界）
+
+本 skill 的方向来自行业观察：曝光入口向购物 Agent 迁移；AI 辅助优化详情页可降低退货；平台 AI 托管提升成交。
+
+**约束**：这些是**方向性判断**，不是本 skill 的产出承诺。禁止把"降低退货四成""成交 +70%"等第三方数字写进商品文案，也禁止向用户承诺使用本 skill 会带来具体增幅。任何量化效果必须由用户自有数据验证。
 
 ## 完整工作流程
 
@@ -503,14 +580,21 @@ codex exec --ephemeral --image /path/to/product.png <<< "Use imagegen to create.
 ### Step 11: 自检
 - 文字正确性（OCR 逐字）／风格一致性／水印清除
 - 合规双层审查（第 17 节）／声明接地（第 18 节）／市场禁忌（第 19 节）
+- Agent-Readable 验收（第 21.4 节）／视觉-字段映射（第 22.1 节）
 - 如有问题 → 微调后重新生成（≤3次）
 
-### Step 12: 输出 / 生图
-- 输出优化后标题（中/英文双版本）
-- 输出 6 张图 prompt
+### Step 12: 人读层输出 / 生图
+- 输出优化后标题（中/英文双版本，含 3 条变体）
+- 输出 6 张图 prompt（含视觉-字段映射说明）
 - 如有 image_gen/imagegen 能力 → 按顺序生成图片
 - 清理临时文件
-- 交付最终结果
+
+### Step 13: Agent-Readable 层交付（默认交付，非可选）
+- 按第 21 节产出：L1 字段表 + L2 answer-first chunks + L4 边界层
+- 机器格式：`product-facts.md`（必出）+ JSON-LD（需上站时）+ 平台属性映射
+- 跑 21.4 验收：10–15 条 Agent 问题 + 五处一致性检查
+- 跑 22.1 视觉-字段映射检查：每张图至少对应 1 个字段
+- 交付最终结果（人读层 + 机器层 一并给出）
 
 ## 脚本
 
@@ -531,6 +615,8 @@ pip install opencv-python pillow numpy
 - `references/compliance-rules.json` — 上述规则库的机器可读版
 - `references/claim-grounding.md` — 声明接地：能力阶梯、数字核验、溯源标签
 - `references/market-profiles.md` — 5 大市场画像、视觉指导、文化禁忌、旺季
+- `references/agent-readable-spec.md` — Agent 可读层：六层模型、必填字段、退货预防字段、12 意图、验收与反模式
+- `references/agent-readable-template.json` — Agent 可读层的可填写机器模板
 
 ## 代理元数据
 

@@ -1,0 +1,93 @@
+{
+  "_template": "agent-readable-product-facts",
+  "_version": "1.0.0",
+  "_usage": "Copy per SKU. Only verifiable values. Never invent gtin or ratings. Every number needs unit + basis. Cross-border mode: no promotional or absolute wording anywhere in this file.",
+  "_acceptance": "Every question in acceptance_test must be answerable from this record alone, without inference.",
+
+  "identity": {
+    "product_name_canonical": null,
+    "brand": null,
+    "model": null,
+    "sku": null,
+    "parent_sku": null,
+    "gtin_upc_ean": null,
+    "variant_axes": {},
+    "pack_quantity": { "value": null, "unit": null, "breakdown": null }
+  },
+
+  "taxonomy": {
+    "category_path": null,
+    "target_user": [],
+    "use_environment": []
+  },
+
+  "specs": {
+    "dimensions": [
+      { "name": null, "value": null, "unit": null, "basis": null, "converted": null }
+    ],
+    "weight": {
+      "product": { "value": null, "unit": null },
+      "package": { "value": null, "unit": null }
+    },
+    "material": { "composition": null, "treatment": null },
+    "finish": null,
+    "color": { "name": null, "family": null, "variance_note": null }
+  },
+
+  "capabilities": [
+    {
+      "capability": null,
+      "evidence_field": null,
+      "tier": null,
+      "note": "Only list capabilities supported by ground truth. Ordered ladders must not escalate; independent gates must not be inferred."
+    }
+  ],
+
+  "in_the_box": [
+    { "item": null, "quantity": null }
+  ],
+
+  "expectation_matching": {
+    "size_reference": null,
+    "material_feel": null,
+    "break_in_period": null,
+    "tolerance_note": null,
+    "color_variance": null,
+    "not_suitable_for": [],
+    "compatibility_matrix": [
+      { "target": null, "fit": "fits | partial | no", "note": null }
+    ],
+    "care_instructions": null
+  },
+
+  "commerce_facts": {
+    "availability": null,
+    "lead_time": null,
+    "ships_to": [],
+    "return_policy": null,
+    "warranty": null,
+    "price": { "amount": null, "currency": null, "note": "Never put price in title or images (cross-border)." },
+    "last_verified": null
+  },
+
+  "qa_chunks": [
+    {
+      "intent": "what_is_it | who_for | size_fit | material | variant_diff | quantity | compatibility | care | durability | in_the_box | shipping_returns | not_suitable_for",
+      "question": null,
+      "answer": "第一句直接给答案；第二句限定；第三句出处字段",
+      "source_field": null
+    }
+  ],
+
+  "acceptance_test": [
+    { "question": null, "answerable_from": "L1 | L2", "status": "hit | needs_inference | missing" }
+  ],
+
+  "consistency_check": {
+    "values_cross_checked_in": ["title", "bullets", "jsonld", "qa_chunks", "image_text"],
+    "mismatches_found": [],
+    "compliance_layer1_passed": null,
+    "compliance_layer2_passed": null,
+    "claim_grounding_passed": null
+  }
+}
