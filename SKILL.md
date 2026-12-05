@@ -1,8 +1,9 @@
 ---
 name: ecom-listing-pro
-description: AI-driven optimization of e-commerce product images and titles. Use when users upload product photos, screenshots, or provide product titles/descriptions for optimization, including but not limited to: (1) Optimizing product carousel images and writing image generation prompts, (2) Rewriting product titles for maximum conversion, (3) Auto-detecting and removing watermarks from product images, (4) Generating complete 5-6 piece carousel visual packages, (5) Applying consistent design styles (glassmorphism, isometric 3D, soft 3D). Triggers: user says "优化商品图"、"优化标题"、"优化首图"、"做轮播图"、"优化listing"、"optimize listing"、"optimize product image"、"carousel images"、"product title optimization". Supports both domestic e-commerce (Chinese content allowed) and cross-border e-commerce (strictly no Chinese characters, no faces, no promotional pricing).
+description: >-
+  AI-driven optimization of e-commerce product images and titles. Use when users upload product photos or screenshots, or provide product titles for optimization: (1) carousel image design and image-generation prompts, (2) conversion-oriented title rewriting, (3) watermark detection and removal, (4) consistent design styles (glassmorphism / isometric 3D / soft 3D / cinematic / cyberpunk / Japanese hand-drawn / retro / botanical), (5) two-layer compliance review of banned wording (US FTC/FDA, EU UCPD and green claims, UK CMA/ASA, JP 景品表示法, Amazon/TikTok/Temu/eBay/Walmart title rules), (6) claim grounding against unverifiable capabilities and specs, (7) market localization with cultural taboos for US/SEA/NEA/EU/ME. Triggers: 优化商品图, 优化标题, 优化首图, 做轮播图, 优化listing, 合规检查, 违禁词, 市场禁忌, optimize listing, product title optimization, carousel images, listing compliance, amazon title rules. Supports domestic (Chinese allowed) and cross-border (no Chinese, no faces, no promotional pricing).
 metadata:
-  short-description: E-commerce listing optimization — titles, images, carousels, watermark removal
+  short-description: E-commerce listing optimization — titles, images, compliance
 ---
 
 # Ecom Listing Pro — 跨境电商图片与标题智能优化系统
@@ -35,13 +36,33 @@ metadata:
 - 提炼关键词策略、卖点排列、图片叙事逻辑
 - 将搜索到的成熟方案结构化为输出
 
-### 4. 原图诊断
-对用户提供的每张图片进行系统性诊断：
-- **水印检测**：识别图片中的水印位置和类型，自动调用去水印方案
-- **逻辑错误**：尺寸标注是否正确（如5A/7A长度对应）、文字是否倒置、型号是否错位
-- **设计缺失**：首图是否有钩子、是否缺少规格说明、是否缺少卖点可视化
-- **风格一致性**：各图风格是否统一、是否混用不同设计语言
-- **合规检查**：跨境模式下是否有中文字样
+### 4. 原图诊断（结构化输出）
+
+对每张图输出**固定 JSON 结构**，便于逐项核对与卡点：
+
+```json
+{
+  "index": 0,
+  "ocr_text": "画面中出现的全部文字（逐字抄，含拼写错误）",
+  "detected_objects": ["产品", "包装", "道具"],
+  "semantic_summary": "25 字以内描述",
+  "promo_text": false,
+  "prohibited_overlay": false,
+  "watermark": false,
+  "compliance_marks": ["FDA", "CE", "WARNING"],
+  "quality": "high | medium | low",
+  "flags": ["promo_text", "prohibited_overlay", "watermark", "low_resolution", "blank", "text_upside_down", "spec_mismatch"]
+}
+```
+
+诊断五项：
+- **水印检测**：可见半透明 Logo/文字、AI 水印、平台水印 → 记录位置与类型，走第 10 节去水印
+- **OCR 逐字核对**：拼写、大小写、数字、单位、文字是否倒置/镜像（本项最容易被跳过，必须做）
+- **逻辑错误**：尺寸标注是否与型号对应（如 5A=16.0in/406mm、7A=15.5in/394mm）、数量/规格是否自相矛盾
+- **合规标识扫描**：FDA / CE / FCC / RoHS / WARNING / CAUTION / CERTIFIED / APPROVED / 警告 / 认证 / 保质期 等标签 → 有则记录级别（high: WARNING/KEEP OUT OF REACH；medium: CE/FCC/APPROVED；low: CERTIFIED/RoHS）并核对是否真实可举证
+- **设计缺失与风格一致性**：首图有无钩子、有无规格/卖点可视化、6 图是否同一设计语言
+
+`compliant = false` 的充分条件：`promo_text`、`prohibited_overlay`、`watermark` 任一为真，或 OCR 命中合规禁用词。
 
 ### 5. 标题优化 Formula
 采用跨境电商标题结构化公式：
@@ -61,6 +82,20 @@ metadata:
 4. **卖点网格** —— 2×2 或 3 列卖点卡片，图标 + 标题 + 一句话说明
 5. **使用场景** —— 三场景联排，展示产品的多功能适用性
 6. **情感礼物/传承** —— 礼盒包装隐喻，情感文案收尾
+
+#### 6.1 封面风格锚点（7 种，可单选或组合）
+
+写 prompt 时优先用下列**命名锚点**，比"好看一点/高级一点"有效得多：
+
+| 锚点 | 视觉要点 | 适配单图 |
+|------|---------|---------|
+| `bold` 编辑式大字 | 满幅产品 + 左上大标题 + 单一强调色 + 高对比 | 首图 |
+| `artistic` 自然编辑 | 生活/自然场景 + 柔和暖调 + 优雅衬线标题 + 大留白 | 场景图 |
+| `comparison` 前后对比 | 左右分割（问题 vs 解决）+ 清晰标签 + 分隔线/箭头 | 卖点图 |
+| `authentic` 真实生活 | 真实使用 + 手写感标签 + 暖调 + 不精修 | UGC/社媒 |
+| `spec_card` 规格卡 | 纯色底产品 + 3–4 条 label/value 对齐规格 | 规格图 |
+| `feature_card` 卖点卡 | 产品居中 + 3 张几何图标卡环绕 | 卖点网格 |
+| `material` 材质故事 | 材质微距作背景 + 短感官标题 | 材质图 |
 
 ### 7. 设计风格智能匹配系统
 
@@ -319,19 +354,90 @@ codex exec --ephemeral --image /path/to/product.png <<< "Use imagegen to create.
   - 卖点是否清晰传达
   - 所选风格是否与品类匹配
   - 水印是否完全清除
+  - 合规双层审查已过（第 17 节）：无禁用词、无隐喻变相违规
+  - 声明已接地（第 18 节）：能力未越级、数字可溯源
+  - 市场禁忌已核对（第 19 节）：无脚底/左手/数字4/着装/酒猪/宗教冲突
 - 发现问题后自动微调生成
 - 迭代次数不超过 3 次
 
 ### 16. 平台适配规则
 
-| 平台 | 语言 | 标题限制 | Tags 规则 | 图片要求 |
-|------|------|---------|----------|---------|
-| Amazon | 英语/本地化 | ≤200字符 | 后端 Search Term | 纯白底主图 |
-| Shopee | 英语/本地化 | ≤120字符 | #标签 15个以内 | 多角度展示 |
-| Lazada | 英语/本地化 | ≤200字符 | 关键词标签 | 6-8张 |
-| TikTok Shop | 英语/本地化 | ≤100字符 | #兴趣标签 | 竖版9:16 |
-| Ozon | 俄语/本地化 | ≤1000字符 | #30个俄语标签 | 白底+场景 |
-| AliExpress | 英语/本地化 | ≤128字符 | 后端关键词 | 纯白底主图 |
+| 平台 | 标题上限 | 必填字段 | Tags / 要点 | 图片要求 |
+|------|---------|---------|------------|---------|
+| Amazon | ≤200 | title, price, description, brand, category | 后端 Search Term；标题禁价格/可得性/保证 | 纯白底主图 |
+| Shopify | ≤255 | title, sku, price | tags + collections | 多角度+场景 |
+| eBay | ≤80（最严） | title, price, sku | 禁 authentic/genuine/warranty/guaranteed | item specifics 对齐 |
+| TikTok Shop | ≤255（推荐≤100） | title, price, description, images | #兴趣标签 | 竖版 9:16 |
+| Temu | ≤100 | title, price, description, main_image | 禁 best/luxury/genuine leather 等 | 白底主图+SKU图 |
+| Walmart | ≤200（推荐 50–75） | title, price, description, brand, sku, category | 标题禁 best/sale/free shipping | ProductHeader 规范 |
+| Shopee | ≤120 | title, price, description, images | #标签 ≤15 | 多角度展示 |
+| Lazada | ≤200 | title, price, description, images | 关键词标签 | 6–8 张 |
+| Ozon | ≤1000 | title, price, description | #俄语标签 ≈30 | 白底+场景 |
+| AliExpress | ≤128 | title, price, images | 后端关键词 | 纯白底主图 |
+
+> 同一标题要跨多个平台时，以**最严上限**为准（如 eBay ≤80 与 TikTok 推荐 ≤100 并存时取 80）。
+### 17. 合规审查（双层，跨境模式强制）
+
+跨境模式下，标题/副标题/图片文字/alt text **全部**过两层，缺一层不算完成。
+
+**Layer 1 — 规则库关键词**
+- 按 `市场 × 品类(general/health/beauty)` 取规则集，再叠 `平台 override`，**取更严者**
+- **整词边界匹配**：`beverage` 不得触发 `best`
+- `high` → 必须改写；`medium` → 改写或补充硬性限定；`low` → 记录
+- 详细词表：`references/compliance-rules.md`（人读）／`references/compliance-rules.json`（机器读）
+
+**Layer 2 — 隐喻/变相违规（关键词拦不住的部分）**
+- 绝对化换皮：`best` → `unbeatable value` / `nothing compares` → **仍违规**
+- 价格换皮：`cheapest` → `prices others can't match` → **仍违规**
+- 免运费换皮：`free shipping` → `shipping is on us` → **仍违规**
+- 假紧迫换皮：`limited time only` → `before it's gone` / `last chance` → **仍违规**（除非有真实截止日）
+- 判定尺子：**能不能举证**。无第三方报告/无认证/无条款 → 不写。
+
+**六类必须隐晦化的内容**（用户"促销要隐晦"的落地口径）
+| 类型 | 禁止直写 | 合规替代方向 |
+|------|---------|------------|
+| 绝对化 | best / #1 / 100% / guaranteed | 具体工艺与实测（hand-sanded, laser-pair matched） |
+| 价格 | sale / discount / cheapest | 删掉，靠规格与质感表达价值 |
+| 免费 | free shipping / free gift | 删掉或写清条款（跨境图内一律不写） |
+| 紧迫 | limited time / last chance | 用场景氛围（礼盒、季节光），不写字面倒计时 |
+| 环保 | eco-friendly / carbon neutral | 已有认证才写认证名 |
+| 医疗 | cure / treats / fda approved | 完全删除 |
+
+### 18. 声明接地（Claim Grounding）
+
+写文案前先做这一步，比写完再改便宜。
+
+1. **无依据不写**：输入资料里没有的能力，一个字不写
+2. **不越级**：有序能力不得超 ground truth（防水：防泼溅0 < 抗水1 < 防水2 < 可游泳3 < 可潜水4，IP 等级自动映射 IPX7→3、IP68→4）
+3. **数字可溯源**：续航/容量/尺寸/数量/百分比/IP 等级必须来自输入或确定性换算，禁止顺口写
+4. **独立能力不推导**：可微波 / 可冷冻 / 可烤箱 / 可洗碗机 / 军工级 / 低致敏 / 婴儿可用 / 食品级 —— 输入明确写了才能出现
+
+内部溯源标签（不进成品）：`input` / `tool_result` / `computed` / `reasoning` / `unverifiable`（后者必须删除或改写）。
+常见漏洞写法与改法、完整能力阶梯见 `references/claim-grounding.md`。
+
+### 19. 市场画像与文化禁忌（跨境必查）
+
+确认目标市场后**必查**，直接决定配色、模特/场景、画幅、字体与禁忌：
+
+| 市场 | 审美风格 | 画幅 | 关键禁忌 |
+|------|---------|------|---------|
+| US | clean_direct 干净直白 | 16:9 / 9:16，大号粗字幕 | 绝对化、医疗声明 |
+| SEA | vibrant_promo 活力促销 | 9:16 竖版 | **脚底朝镜头**、**左手递物**、斋月酒猪暴露 |
+| NEA(JP/KR) | minimal_refined 极简精致 | 16:9 详细演示 | **4 件装/价格尾数 4**、夸张承诺 |
+| EU | eco_modern 自然现代 | 16:9 电影感 | 无证据环保声明、假倒计时 |
+| ME | luxury_gold 奢华金调 | 9:16 竖版，阿英双语 | 暴露着装、酒猪同框、**左手递物**、宗教符号滥用 |
+
+完整画像（配色/字体/模特/旺季/监管）见 `references/market-profiles.md`。
+
+### 20. 标题多版本交付（可选，默认开）
+
+单条标题容易过拟合。默认给 **3 条变体**，按 `角度 × 语气` 组合，并说明各自适用场景：
+
+- **角度**：`pain_point`（痛点）｜`benefit`（利益）｜`social_proof`（信任状）｜`urgency`（紧迫）
+- **语气**：`conservative`（保守）｜`bold`（大胆）｜`playful`（轻快）
+- ⚠️ `urgency` 角度**只有在存在真实截止/真实库存事实时**才允许使用，否则跳过该角度
+- 交付格式：`变体1｜角度｜语气｜适用平台｜一句话理由`
+- 若用户要 A/B：给出 50/50 流量分配建议与观察指标（CTR / CVR）
 
 ## 完整工作流程
 
@@ -346,6 +452,9 @@ codex exec --ephemeral --image /path/to/product.png <<< "Use imagegen to create.
 ### Step 3: 模式判断
 - 检测是否触发跨境模式条件
 - 锁定语言和视觉限制
+- 确认**目标市场**（US/SEA/NEA/EU/ME/其他）→ 载入第 19 节市场画像
+- 确认**目标平台** → 载入第 16 节平台上限（多平台取最严）
+- 确认品类子集（general/health/beauty）→ 载入第 17 节合规规则集
 - 判断是否启用 Excel 驱动模式
 
 ### Step 4: 搜索成熟方案
@@ -354,8 +463,10 @@ codex exec --ephemeral --image /path/to/product.png <<< "Use imagegen to create.
 - 搜索网络上该品类大卖的 listing 分析
 
 ### Step 5: 原图诊断
-- 检测水印（按第10节策略）
-- 检查逻辑错误
+- 按第 4 节输出**固定 JSON 结构**（OCR 逐字 / 检测对象 / 促销词 / 违禁叠加层 / 水印 / 合规标识 / 质量 / flags）
+- 检测水印（按第 10 节策略）
+- OCR 逐字核对：拼写、大小写、数字、单位、文字是否倒置/镜像
+- 检查逻辑错误（尺寸↔型号、数量↔规格）
 - 评估设计质量和风格一致性
 
 ### Step 6: 水印处理（如需）
@@ -364,10 +475,13 @@ codex exec --ephemeral --image /path/to/product.png <<< "Use imagegen to create.
 - 验证去水印质量（迭代≤3次）
 
 ### Step 7: 标题优化
-- 按跨境/国内模式输出优化后的标题
+- 先过第 18 节**声明接地**：能力不越级、数字可溯源
+- 再按跨境/国内模式输出优化后的标题
 - 确保嵌入 5-7 个搜索关键词
 - 标题结构符合公式
-- 按平台适配规则调整长度和风格
+- 按第 16 节平台规则调整长度（多平台取最严）和风格
+- 过第 17 节**双层合规审查**（关键词 + 隐喻变相违规）
+- 默认输出 3 条变体（第 20 节：角度 × 语气）
 
 ### Step 8: Prompt 模式选择
 - 用户是否提供了自定义模版？（模式 A）
@@ -387,7 +501,8 @@ codex exec --ephemeral --image /path/to/product.png <<< "Use imagegen to create.
 - 统一风格规范贯穿全部图片
 
 ### Step 11: 自检
-- 文字正确性/风格一致性/合规检查/水印检查
+- 文字正确性（OCR 逐字）／风格一致性／水印清除
+- 合规双层审查（第 17 节）／声明接地（第 18 节）／市场禁忌（第 19 节）
 - 如有问题 → 微调后重新生成（≤3次）
 
 ### Step 12: 输出 / 生图
@@ -412,6 +527,10 @@ pip install opencv-python pillow numpy
 - `references/prompt-templates.md` — Prompt 模板库
 - `references/carousel-design-spec.md` — 轮播图设计规范（含流行方案库和品类映射决策系统）
 - `references/external-insights.md` — 外部项目吸收分析报告
+- `references/compliance-rules.md` — 合规禁用词规则库（US/EU/UK/JP × 平台 override × 双层审查）
+- `references/compliance-rules.json` — 上述规则库的机器可读版
+- `references/claim-grounding.md` — 声明接地：能力阶梯、数字核验、溯源标签
+- `references/market-profiles.md` — 5 大市场画像、视觉指导、文化禁忌、旺季
 
 ## 代理元数据
 

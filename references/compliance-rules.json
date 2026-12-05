@@ -1,0 +1,235 @@
+{
+  "_source": "ecom-agent-v5.0 (config/compliance/rules.json), absorbed 2026-12-05",
+  "_usage": "Layer 1 keyword gate for cross-border mode. Match whole words case-insensitively. high => must rewrite; medium => rewrite or add hard qualifier; low => log. Always take the stricter of market rule vs platform override.",
+  "_note": "Terms are English. Semantically equivalent wording in ANY target language is equally prohibited — pair this file with the Layer 2 semantic review in compliance-rules.md.",
+  "version": "1.0.0",
+  "markets": {
+    "US": {
+      "name": "United States",
+      "default_set": "general",
+      "rule_sets": {
+        "general": {
+          "absolute_claims": {
+            "severity": "high",
+            "rationale": "Unsubstantiated absolute/superlative claims violate FTC advertising rules and Amazon policy.",
+            "terms": [
+              "best",
+              "cheapest",
+              "#1",
+              "number one",
+              "guaranteed",
+              "100%",
+              "perfect",
+              "miracle",
+              "cure",
+              "world's best",
+              "top rated",
+              "lowest price"
+            ]
+          },
+          "false_urgency": {
+            "severity": "medium",
+            "rationale": "Artificial scarcity / urgency claims may be deceptive.",
+            "terms": [
+              "limited time only",
+              "act now",
+              "once in a lifetime",
+              "buy now or lose"
+            ]
+          },
+          "unsubstantiated_free": {
+            "severity": "medium",
+            "rationale": "'Free' claims require clear disclosure of terms.",
+            "terms": [
+              "free gift",
+              "free shipping"
+            ]
+          },
+          "medical_unsubstantiated": {
+            "severity": "high",
+            "rationale": "Disease/cure claims trigger FDA/FTC enforcement.",
+            "terms": [
+              "fda approved",
+              "cures",
+              "treats disease",
+              "medical grade",
+              "clinically proven to cure"
+            ]
+          }
+        },
+        "health": {
+          "severity": "high",
+          "rationale": "Supplements/devices cannot claim to treat or cure disease (FDA/FTC).",
+          "terms": [
+            "cures",
+            "treats",
+            "prevents disease",
+            "fda approved",
+            "miracle cure",
+            "heals",
+            "therapeutic",
+            "anti-cancer",
+            "kills virus",
+            "boosts immunity"
+          ]
+        },
+        "beauty": {
+          "severity": "medium",
+          "rationale": "Cosmetics cannot claim drug/medical effects (FDA).",
+          "terms": [
+            "anti-aging",
+            "wrinkle cure",
+            "fda approved",
+            "heals scars",
+            "permanent results",
+            "clinically proven"
+          ]
+        }
+      }
+    },
+    "EU": {
+      "name": "European Union",
+      "default_set": "general",
+      "rule_sets": {
+        "general": {
+          "absolute_claims": {
+            "severity": "high",
+            "rationale": "Unsubstantiated superlatives violate the Unfair Commercial Practices Directive (2005/29/EC).",
+            "terms": [
+              "best",
+              "guaranteed",
+              "100%",
+              "miracle",
+              "cure",
+              "cheapest",
+              "number one",
+              "free"
+            ]
+          },
+          "greenwashing": {
+            "severity": "high",
+            "rationale": "Unsubstantiated environmental claims violate the Empowering Consumers Directive and upcoming Green Claims Directive.",
+            "terms": [
+              "eco-friendly",
+              "carbon neutral",
+              "zero emission",
+              "100% sustainable",
+              "green",
+              "environmentally safe",
+              "biodegradable"
+            ]
+          },
+          "medical_unsubstantiated": {
+            "severity": "high",
+            "rationale": "Medical claims require authorization under EU MDR / advertising rules.",
+            "terms": [
+              "cures",
+              "fda approved",
+              "treats disease",
+              "miracle cure"
+            ]
+          }
+        }
+      }
+    },
+    "UK": {
+      "name": "United Kingdom",
+      "default_set": "general",
+      "rule_sets": {
+        "general": {
+          "absolute_claims": {
+            "severity": "high",
+            "rationale": "Unsubstantiated superlatives violate CMA / ASA advertising rules.",
+            "terms": [
+              "best",
+              "guaranteed",
+              "100%",
+              "miracle",
+              "cure",
+              "cheapest"
+            ]
+          }
+        }
+      }
+    },
+    "JP": {
+      "name": "Japan",
+      "default_set": "general",
+      "rule_sets": {
+        "general": {
+          "absolute_claims": {
+            "severity": "high",
+            "rationale": "Exaggerated advertising is prohibited under the Act against Unjustifiable Premiums and Misleading Representations.",
+            "terms": [
+              "best",
+              "no.1",
+              "100%",
+              "guaranteed",
+              "perfect",
+              "miracle"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "platform_overrides": {
+    "amazon": {
+      "severity": "high",
+      "rationale": "Amazon selling policies prohibit price/availability claims and unauthorized guarantees in titles.",
+      "terms": [
+        "free shipping",
+        "sale",
+        "discount",
+        "best price",
+        "on sale",
+        "lowest price",
+        "bestseller"
+      ]
+    },
+    "tiktok": {
+      "severity": "medium",
+      "rationale": "TikTok Shop policies restrict misleading promotional claims and absolute superlatives.",
+      "terms": [
+        "best",
+        "100%",
+        "miracle",
+        "cure",
+        "guaranteed",
+        "cheapest"
+      ]
+    },
+    "temu": {
+      "severity": "medium",
+      "rationale": "Temu restricts unsubstantiated superlatives and counterfeit/brand references.",
+      "terms": [
+        "best",
+        "100%",
+        "guaranteed",
+        "luxury",
+        "genuine leather"
+      ]
+    },
+    "ebay": {
+      "severity": "medium",
+      "rationale": "eBay prohibits misleading guarantees and unauthorized brand references in titles.",
+      "terms": [
+        "authentic",
+        "genuine",
+        "warranty",
+        "guaranteed"
+      ]
+    },
+    "walmart": {
+      "severity": "high",
+      "rationale": "Walmart marketplace prohibits unsubstantiated claims and promotional wording in titles.",
+      "terms": [
+        "best",
+        "100%",
+        "free shipping",
+        "sale",
+        "guaranteed"
+      ]
+    }
+  }
+}

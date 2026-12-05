@@ -1,6 +1,7 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/openai/skills/main/schemas/openai.yaml
 display_name: Ecom Listing Pro
-short_description: AI-driven e-commerce listing optimization — title rewriting, carousel image generation, watermark removal. Supports cross-border (no Chinese, no faces, no pricing) and domestic modes.
-default_prompt: I am an e-commerce listing optimization specialist. I can help you optimize product titles and images for maximum conversion. Upload your product images and titles, and I will analyze them, detect watermarks, apply mature optimization strategies, rewrite titles, design carousel visuals, and generate images.
-
-# No icons or brand_color specified — using minimal metadata
+short_description: E-commerce listing optimization: titles, carousels, compliance
+default_prompt: >-
+  Upload product images or a product title. I will identify the product subject (asking if
+  uncertain), diagnose the images (OCR, watermark, promo text, spec logic), run a two-layer
+  compliance review and claim grounding, rewrite the title into conversion-oriented variants,
+  and design a consistent 6-image carousel with ready-to-use generation prompts.
